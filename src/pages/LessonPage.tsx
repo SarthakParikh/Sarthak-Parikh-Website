@@ -16,11 +16,13 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { useLms } from '@/context/LmsContext';
+import { isPortalAuthenticated } from '@/utils/portalAuth';
 import { getYouTubeEmbedUrl, getYouTubeWatchUrl } from '@/utils/youtube';
 
 const LessonPage = () => {
   const { lessonId } = useParams<{ lessonId: string }>();
   const { catalog, completedLessonIds, toggleLessonCompleted } = useLms();
+  const isCreatorSignedIn = isPortalAuthenticated();
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
@@ -115,14 +117,16 @@ const LessonPage = () => {
                 )}
               </button>
 
-              <Link
-                to={`/manage?edit=${lesson.id}`}
-                id="lesson-edit-in-portal"
-                className="btn btn-ghost"
-              >
-                <SlidersHorizontal size={14} aria-hidden="true" />
-                <span>Edit Lesson</span>
-              </Link>
+              {isCreatorSignedIn && (
+                <Link
+                  to={`/manage?edit=${lesson.id}`}
+                  id="lesson-edit-in-portal"
+                  className="btn btn-ghost"
+                >
+                  <SlidersHorizontal size={14} aria-hidden="true" />
+                  <span>Edit Lesson</span>
+                </Link>
+              )}
             </div>
           </div>
 

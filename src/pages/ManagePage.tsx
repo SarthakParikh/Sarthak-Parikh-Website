@@ -13,6 +13,8 @@ import {
   EyeOff,
   FilePlus2,
   FolderPlus,
+  Lock,
+  LogOut,
   Play,
   RotateCcw,
   Save,
@@ -24,6 +26,12 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { useLms } from '@/context/LmsContext';
+import {
+  clearPortalSession,
+  isPortalAuthenticated,
+  setPortalAuthenticated,
+  verifyPortalCredentials,
+} from '@/utils/portalAuth';
 import {
   DifficultyLevel,
   Lesson,
@@ -134,6 +142,14 @@ const ManagePage = () => {
   } = useLms();
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => isPortalAuthenticated());
+  const [loginId, setLoginId] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockoutUntil, setLockoutUntil] = useState<number>(0);
+  const [isVerifying, setIsVerifying] = useState(false);
   const [activeTab, setActiveTab] = useState<PortalTab>('lessons');
   const [filterTrackId, setFilterTrackId] = useState<string>('all');
   const [filterType, setFilterType] = useState<'all' | LessonType>('all');
@@ -442,6 +458,178 @@ const ManagePage = () => {
     document.getElementById(`portal-tab-${nextTab}`)?.focus();
   };
 
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const now = Date.now();
+    if (lockoutUntil > now) {
+      const remainingSec = Math.ceil((lockoutUntil - now) / 1000);
+      setAuthError(`Too many failed sign-in attempts. Try again in ${remainingSec}s.`);
+      return;
+    }
+
+    setIsVerifying(true);
+    setAuthError(null);
+
+    try {
+      const valid = await verifyPortalCredentials(loginId, loginPassword);
+      if (valid) {
+        setPortalAuthenticated();
+        setIsAuthenticated(true);
+        setLoginPassword('');
+        setFailedAttempts(0);
+        setLockoutUntil(0);
+      } else {
+        const nextAttempts = failedAttempts + 1;
+        setFailedAttempts(nextAttempts);
+        if (nextAttempts >= 5) {
+          setLockoutUntil(Date.now() + 30_000);
+          setAuthError('Invalid credentials. Portal sign-in paused for 30 seconds.');
+        } else {
+          setAuthError('Invalid Portal ID or password. Please check your credentials and try again.');
+        }
+      }
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
+  const handleSignOut = () => {
+    clearPortalSession();
+    setIsAuthenticated(false);
+    setLoginPassword('');
+    setGhToken('');
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="page-shell">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <Navbar />
+
+        <main id="main-content" tabIndex={-1} className="auth-gate-shell">
+          <div className="container" style={{ display: 'flex', justifyContent: 'center' }}>
+            <section className="auth-gate-card" aria-labelledby="portal-auth-heading">
+              <div className="auth-gate-badge">
+                <Lock size={13} aria-hidden="true" />
+                <span>Creator Access Required</span>
+              </div>
+
+              <h1
+                id="portal-auth-heading"
+                className="section-title"
+                style={{ fontSize: '1.75rem', marginTop: 0 }}
+              >
+                Management Portal Sign In
+              </h1>
+              <p className="section-lead" style={{ marginTop: '0.6rem', fontSize: '0.94rem' }}>
+                Sign in with your administrator ID and password to arrange learning tracks, upload YouTube lessons, and publish blog articles on <strong>learn.sarthakparikh.com</strong>.
+              </p>
+
+              <form
+                onSubmit={handleLoginSubmit}
+                className="form-grid"
+                id="portal-login-form"
+                style={{ marginTop: '1.65rem' }}
+              >
+                <div className="form-field">
+                  <label htmlFor="portal-user-id" className="form-label">
+                    Portal ID
+                  </label>
+                  <input
+                    id="portal-user-id"
+                    name="username"
+                    type="text"
+                    autoComplete="username"
+                    required
+                    value={loginId}
+                    onChange={(e) => setLoginId(e.target.value)}
+                    placeholder="Enter your ID"
+                    className="form-input"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="portal-password" className="form-label">
+                    Password
+                  </label>
+                  <div className="password-input-wrap">
+                    <input
+                      id="portal-password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      required
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      className="form-input"
+                    />
+                    <button
+                      type="button"
+                      id="toggle-password-visibility"
+                      className="password-toggle-btn"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPassword}
+                    >
+                      {showPassword ? (
+                        <EyeOff size={16} aria-hidden="true" />
+                      ) : (
+                        <Eye size={16} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {authError && (
+                  <div id="portal-auth-error" className="auth-error-alert" role="alert">
+                    {authError}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  id="portal-signin-btn"
+                  disabled={isVerifying}
+                  className="btn btn-primary"
+                  style={{ width: '100%', marginTop: '0.35rem' }}
+                >
+                  <Lock size={15} aria-hidden="true" />
+                  <span>{isVerifying ? 'Verifying...' : 'Sign In to Portal'}</span>
+                </button>
+              </form>
+
+              <div
+                style={{
+                  marginTop: '1.5rem',
+                  paddingTop: '1.15rem',
+                  borderTop: '1px solid var(--hairline)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '1rem',
+                }}
+              >
+                <span className="form-note">Looking to watch or read lessons?</span>
+                <Link
+                  to="/"
+                  className="hero-meta-link"
+                  style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
+                >
+                  Back to Curriculum →
+                </Link>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="page-shell">
       <a href="#main-content" className="skip-link">
@@ -477,6 +665,15 @@ const ManagePage = () => {
               >
                 <Download size={15} aria-hidden="true" />
                 <span>Export Catalog JSON</span>
+              </button>
+              <button
+                type="button"
+                id="manage-signout-btn"
+                onClick={handleSignOut}
+                className="btn btn-ghost"
+              >
+                <LogOut size={15} aria-hidden="true" />
+                <span>Sign Out</span>
               </button>
             </div>
           </div>
