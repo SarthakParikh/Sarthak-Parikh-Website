@@ -8,7 +8,7 @@ export function CredentialsSection() {
         <div className="section-header section-header--split">
           <div>
             <p className="eyebrow">
-              <span className="eyebrow-index">04</span>
+              <span className="eyebrow-index">05</span>
               <span className="eyebrow-rule" aria-hidden="true" />
               <span>Credentials &amp; Readiness</span>
             </p>

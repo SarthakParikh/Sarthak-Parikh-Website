@@ -1,10 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Hero } from '@/components/Hero';
 import { ExperienceSection } from '@/components/ExperienceSection';
 import { ProjectsSection } from '@/components/ProjectsSection';
 import { CapabilitiesSection } from '@/components/CapabilitiesSection';
+import { ServicesSection } from '@/components/ServicesSection';
 import { CredentialsSection } from '@/components/CredentialsSection';
 import { ContactSection } from '@/components/ContactSection';
 import { Footer } from '@/components/Footer';
@@ -15,6 +16,7 @@ interface IndexProps {
 
 const Index = ({ initialSection }: IndexProps) => {
   const location = useLocation();
+  const [selectedServiceSubject, setSelectedServiceSubject] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     const hashTarget = location.hash ? location.hash.replace('#', '') : initialSection;
@@ -41,8 +43,9 @@ const Index = ({ initialSection }: IndexProps) => {
         <ExperienceSection />
         <ProjectsSection />
         <CapabilitiesSection />
+        <ServicesSection onInquireService={setSelectedServiceSubject} />
         <CredentialsSection />
-        <ContactSection />
+        <ContactSection preselectedSubject={selectedServiceSubject} />
       </main>
       <Footer />
     </div>

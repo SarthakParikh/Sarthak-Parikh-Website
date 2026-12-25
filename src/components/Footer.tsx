@@ -19,6 +19,9 @@ export function Footer() {
           <a href={PROFILE.resumeDocxUrl} download id="footer-docx-link">
             Download .DOCX
           </a>
+          <a href="https://learn.sarthakparikh.com" target="_blank" rel="noopener noreferrer">
+            Learn LMS
+          </a>
           <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer">
             LinkedIn
           </a>

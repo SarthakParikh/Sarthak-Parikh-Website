@@ -1,14 +1,24 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import { PROFILE } from '@/data/profile';
 
-export function ContactSection() {
+interface ContactSectionProps {
+  preselectedSubject?: string;
+}
+
+export function ContactSection({ preselectedSubject }: ContactSectionProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [draftStatus, setDraftStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (preselectedSubject) {
+      setSubject(`Inquiry: ${preselectedSubject}`);
+    }
+  }, [preselectedSubject]);
 
   const handleCopyEmail = async () => {
     try {
@@ -38,15 +48,15 @@ export function ContactSection() {
         <div className="contact-grid">
           <div>
             <p className="eyebrow">
-              <span className="eyebrow-index">05</span>
+              <span className="eyebrow-index">06</span>
               <span className="eyebrow-rule" aria-hidden="true" />
-              <span>Direct Contact</span>
+              <span>Direct Contact &amp; Inquiries</span>
             </p>
             <h2 className="section-title" id="contact-heading">
-              Open to Cyber Security Engineering &amp; Cleared Defense roles.
+              Open to Cyber Security Engineering, Cleared Defense &amp; Consulting engagements.
             </h2>
             <p className="section-lead" style={{ marginTop: '1.1rem' }}>
-              Available for full-time security engineering, SOC automation, cloud security, and DoD-cleared opportunities. Reach out directly via email, phone, or LinkedIn.
+              Available for full-time security engineering and DoD-cleared roles, as well as freelance compliance, security auditing, advisory consulting, software testing, UAT, and scenario-based testing engagements.
             </p>
 
             <div className="contact-channels">

@@ -11,6 +11,7 @@ const App = () => (
       <Route path="/experience" element={<Index initialSection="experience" />} />
       <Route path="/projects" element={<Index initialSection="projects" />} />
       <Route path="/capabilities" element={<Index initialSection="capabilities" />} />
+      <Route path="/services" element={<Index initialSection="services" />} />
       <Route path="/credentials" element={<Index initialSection="credentials" />} />
       <Route path="/contact" element={<Index initialSection="contact" />} />
       <Route path="/resume" element={<ResumePage />} />

@@ -56,6 +56,19 @@ export interface CertificationItem {
   area: string;
 }
 
+export type ServiceCategoryId = 'all' | 'advisory' | 'testing';
+
+export interface FreelanceService {
+  id: string;
+  index: string;
+  category: Exclude<ServiceCategoryId, 'all'>;
+  categoryLabel: string;
+  title: string;
+  summary: string;
+  deliverables: string[];
+  accent: 'emerald' | 'brass';
+}
+
 export const PROFILE = {
   name: 'Sarthak Parikh',
   title: 'Cyber Security Engineer',
@@ -424,5 +437,104 @@ export const CERTIFICATIONS: CertificationItem[] = [
     title: 'Certificate of Completion — Introduction to Jupyter',
     issuer: 'Data & Analytics',
     area: 'Security Analytics & Python',
+  },
+];
+
+export const SERVICE_CATEGORIES: { id: ServiceCategoryId; label: string }[] = [
+  { id: 'all', label: 'All Services (06)' },
+  { id: 'advisory', label: 'Compliance, Auditing & Consulting' },
+  { id: 'testing', label: 'Software, UAT & Scenario Testing' },
+];
+
+export const FREELANCE_SERVICES: FreelanceService[] = [
+  {
+    id: 'compliance',
+    index: '01',
+    category: 'advisory',
+    categoryLabel: 'Compliance & Governance',
+    title: 'Security Compliance Readiness',
+    summary:
+      'End-to-end compliance gap assessments and control implementation aligned with ISO 27001, NIST, and SOC 2 frameworks to prepare teams for smooth certification.',
+    deliverables: [
+      'ISO 27001, NIST & SOC 2 control mapping and gap remediation plans',
+      'Policy documentation, evidence collection & audit-readiness binders',
+      'Continuous compliance monitoring across AWS, Azure & IAM',
+    ],
+    accent: 'brass',
+  },
+  {
+    id: 'auditing',
+    index: '02',
+    category: 'advisory',
+    categoryLabel: 'Security Auditing',
+    title: 'Independent Security Auditing',
+    summary:
+      'Thorough technical and procedural audits across cloud infrastructure, identity permissions, logging pipelines, and endpoint controls to surface risk before external auditors do.',
+    deliverables: [
+      'Cloud posture, IAM least-privilege & network firewall rule reviews',
+      'SIEM telemetry coverage, alert fidelity & incident response audit trails',
+      'Executive risk findings report with prioritized remediation steps',
+    ],
+    accent: 'brass',
+  },
+  {
+    id: 'consulting',
+    index: '03',
+    category: 'advisory',
+    categoryLabel: 'Advisory & Consulting',
+    title: 'Cybersecurity & SOC Consulting',
+    summary:
+      'Hands-on advisory for organizations modernizing security operations — from Splunk & Microsoft Sentinel tuning to SOAR automation, cloud security architecture, and AI-assisted triage.',
+    deliverables: [
+      'SIEM/SOAR architecture optimization & false-positive reduction',
+      'MITRE ATT&CK detection engineering & ransomware readiness',
+      'DevSecOps CI/CD security guardrails using Terraform & GitHub Actions',
+    ],
+    accent: 'brass',
+  },
+  {
+    id: 'software-testing',
+    index: '04',
+    category: 'testing',
+    categoryLabel: 'Quality Engineering',
+    title: 'Software Testing & QA',
+    summary:
+      'Structured functional, regression, API, and security-conscious software testing to catch defects early and protect release quality across web and enterprise applications.',
+    deliverables: [
+      'Comprehensive test plans, structured test cases & defect tracking',
+      'Functional, regression, cross-browser & WCAG accessibility verification',
+      'Clear reproduction steps and sign-off quality reports',
+    ],
+    accent: 'emerald',
+  },
+  {
+    id: 'uat',
+    index: '05',
+    category: 'testing',
+    categoryLabel: 'Release Validation',
+    title: 'User Acceptance Testing (UAT)',
+    summary:
+      'Business-focused validation confirming that new releases and enterprise workflows satisfy stakeholder requirements, compliance rules, and real user expectations prior to go-live.',
+    deliverables: [
+      'UAT test script design aligned with business & compliance requirements',
+      'End-to-end stakeholder workflow validation & defect triage coordination',
+      'Formal UAT execution evidence & production go-live sign-off summaries',
+    ],
+    accent: 'emerald',
+  },
+  {
+    id: 'scenario-testing',
+    index: '06',
+    category: 'testing',
+    categoryLabel: 'Resilience Testing',
+    title: 'Scenario-Based Testing',
+    summary:
+      'Realistic multi-step operational, edge-case, and adversarial scenario testing — validating how applications, permissions, and security controls behave under real-world pressure.',
+    deliverables: [
+      'Complex end-to-end user journey & role-based access scenario validation',
+      'Edge-case failure modes, negative testing & abuse-case simulations',
+      'Actionable hardening and UX reliability recommendations',
+    ],
+    accent: 'emerald',
   },
 ];
