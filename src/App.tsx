@@ -1,22 +1,21 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { LmsProvider } from '@/context/LmsContext';
 import Index from './pages/Index';
-import ResumePage from './pages/ResumePage';
+import LessonPage from './pages/LessonPage';
+import ManagePage from './pages/ManagePage';
 import NotFound from './pages/NotFound';
 
 const App = () => (
-  <BrowserRouter>
-    <Routes>
-      <Route path="/" element={<Index />} />
-      <Route path="/about" element={<Index initialSection="experience" />} />
-      <Route path="/experience" element={<Index initialSection="experience" />} />
-      <Route path="/projects" element={<Index initialSection="projects" />} />
-      <Route path="/capabilities" element={<Index initialSection="capabilities" />} />
-      <Route path="/credentials" element={<Index initialSection="credentials" />} />
-      <Route path="/contact" element={<Index initialSection="contact" />} />
-      <Route path="/resume" element={<ResumePage />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
-  </BrowserRouter>
+  <LmsProvider>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/lesson/:lessonId" element={<LessonPage />} />
+        <Route path="/manage" element={<ManagePage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
+  </LmsProvider>
 );
 
 export default App;

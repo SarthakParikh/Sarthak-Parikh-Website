@@ -7,8 +7,13 @@ import { Footer } from '@/components/Footer';
 const NotFound = () => {
   return (
     <div className="page-shell" style={{ display: 'flex', flexDirection: 'column' }}>
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Navbar />
       <main
+        id="main-content"
+        tabIndex={-1}
         style={{
           flex: 1,
           display: 'flex',
@@ -25,15 +30,18 @@ const NotFound = () => {
             <span>Route Not Found</span>
           </p>
           <h1 className="section-title" style={{ marginTop: '1rem' }}>
-            This endpoint does not exist.
+            This lesson or page does not exist.
           </h1>
           <p className="section-lead" style={{ marginTop: '1rem' }}>
-            The requested route is unavailable or has been retired as part of the cybersecurity portfolio redesign.
+            Head back to the learn.sarthakparikh.com curriculum or open the Management Portal to create a new lesson.
           </p>
-          <div style={{ marginTop: '2rem' }}>
+          <div style={{ marginTop: '2rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <Link to="/" className="btn btn-primary">
               <ArrowLeft size={16} aria-hidden="true" />
-              <span>Return to Portfolio</span>
+              <span>Back to Curriculum</span>
+            </Link>
+            <Link to="/manage" className="btn btn-secondary">
+              <span>Management Portal</span>
             </Link>
           </div>
         </div>

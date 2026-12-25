@@ -1,0 +1,278 @@
+{
+  "version": "1.0.0",
+  "siteUrl": "https://learn.sarthakparikh.com",
+  "portfolioUrl": "https://sarthakparikh.com",
+  "updatedAt": "2026-12-25T18:00:00Z",
+  "tracks": [
+    {
+      "id": "track-soc-siem",
+      "slug": "soc-siem-engineering",
+      "title": "Enterprise SOC & SIEM Engineering",
+      "subtitle": "Splunk ES · Microsoft Sentinel · Alert Fidelity",
+      "description": "Architect high-signal detection pipelines, write resilient SPL and KQL correlation queries, and eliminate false-positive fatigue across enterprise SOC operations.",
+      "level": "Foundation",
+      "accent": "emerald",
+      "order": 0
+    },
+    {
+      "id": "track-cloud-security",
+      "slug": "cloud-security-aws-azure",
+      "title": "Cloud Security (AWS & Azure)",
+      "subtitle": "GuardDuty · Security Hub · Azure Defender · Terraform",
+      "description": "Build multi-cloud detection architectures, enforce least-privilege IAM guardrails with Terraform, and catch privilege escalation in real time.",
+      "level": "Practitioner",
+      "accent": "emerald",
+      "order": 1
+    },
+    {
+      "id": "track-soar-ai",
+      "slug": "soar-automation-ai-triage",
+      "title": "SOAR Automation & AI-Assisted Triage",
+      "subtitle": "Cortex XSOAR · LLM Summarization · MTTR Reduction",
+      "description": "Automate repetitive enrichment and containment workflows with SOAR playbooks and integrate LLM-assisted triage pipelines mapped to MITRE ATT&CK.",
+      "level": "Advanced",
+      "accent": "brass",
+      "order": 2
+    },
+    {
+      "id": "track-threat-hunting",
+      "slug": "threat-hunting-edr",
+      "title": "Threat Hunting & Endpoint Defense",
+      "subtitle": "CrowdStrike Falcon · Defender · MITRE ATT&CK",
+      "description": "Hunt stealthy adversary techniques across large-scale endpoint fleets — from obfuscated PowerShell cradles to lateral movement and token replay.",
+      "level": "Practitioner",
+      "accent": "emerald",
+      "order": 3
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson-splunk-pipeline",
+      "slug": "splunk-es-detection-pipelines",
+      "trackId": "track-soc-siem",
+      "type": "video",
+      "title": "Splunk Enterprise Security Pipelines: From Raw Telemetry to High-Signal Alerts",
+      "summary": "Walk through how enterprise SIEM pipelines normalize Windows, Linux, and cloud logs into correlation searches that scale without burning out SOC analysts.",
+      "youtubeUrl": "",
+      "content": "## Why Detection Pipelines Fail at Scale\n\nMost SOC teams do not fail because they lack logs — they fail because noisy rules flood the queue until genuine intrusions blend into background static.\n\n> Replace your YouTube video URL for this lesson anytime inside the **Management Portal** (`/manage`). Companion engineering notes like the ones below stay paired right underneath your video player.\n\n### Core Pipeline Architecture\n\n- **Ingest & Normalize**: Map raw event schemas to CIM (Common Information Model) fields so one correlation rule covers multiple endpoint and network vendors.\n- **Enrich Before Alerting**: Join asset criticality, identity risk scores, and authorized scanner inventories *before* generating a notable event.\n- **Measure Signal-to-Noise**: Track true-positive precision per rule every sprint and retire or retune rules under 70% fidelity.\n\n### Example SPL Correlation Search\n\n```spl\nindex=endpoint sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1\n| where match(CommandLine, \"(?i)(-enc|-encodedcommand|downloadstring|iex)\")\n| where match(ParentImage, \"(?i)(winword|excel|powerpnt|outlook)\\\\.exe$\")\n| lookup asset_criticality.csv host OUTPUT owner tier\n| stats count min(_time) as first_seen max(_time) as last_seen values(CommandLine) as cmd by host, User, ParentImage, tier\n| where tier=\"critical\" OR count > 1\n```\n\n### Operational Checklist\n\n1. Tag every correlation search with its exact MITRE ATT&CK technique ID.\n2. Attach a concise triage runbook link inside the notable event description.\n3. Schedule bi-weekly false-positive tuning reviews with Tier-2/3 analysts.",
+      "duration": "18 min video",
+      "level": "Foundation",
+      "tags": ["Splunk ES", "SPL", "SIEM", "Detection Engineering"],
+      "takeaways": [
+        "Normalize telemetry using CIM before writing cross-vendor correlation searches.",
+        "Enrich alerts with asset criticality and scanner allowlists prior to firing notables.",
+        "Review precision metrics per rule to sustain a 30–35% reduction in false positives."
+      ],
+      "resources": [
+        {
+          "label": "MITRE ATT&CK Enterprise Matrix",
+          "url": "https://attack.mitre.org/"
+        },
+        {
+          "label": "Sarthak Parikh on GitHub",
+          "url": "https://github.com/SarthakParikh"
+        }
+      ],
+      "status": "published",
+      "order": 0,
+      "publishedAt": "2026-12-20",
+      "updatedAt": "2026-12-25"
+    },
+    {
+      "id": "lesson-alert-fatigue",
+      "slug": "cutting-soc-alert-fatigue-35-percent",
+      "trackId": "track-soc-siem",
+      "type": "blog",
+      "title": "Cutting Alert Fatigue by 35%: Writing Correlation Rules Analysts Trust",
+      "summary": "A practical engineering framework for auditing noisy SIEM rules, introducing behavioral baselines, and turning reactive SOC queues into proactive threat hunting.",
+      "content": "## The Hidden Cost of Low-Fidelity Detections\n\nWhen a SOC triages 500+ alerts a day, every poorly scoped signature steals investigation time from subtle lateral movement or credential abuse. High-performing detection engineering treats rules like production software.\n\n### 1. Move From Atomic Indicators to Behavioral Chains\n\nStatic IP or hash matches decay within hours. Instead, correlate **two or more independent telemetry signals** within a tight time window:\n\n- Suspicious parent-child process execution paired with an outbound connection to an uncategorized domain.\n- Privileged identity login from an anomalous ASN followed within 15 minutes by IAM role modification.\n\n### 2. Version-Control Detections as Code\n\nStore Sigma, SPL, and KQL rules in Git with required pull-request checks:\n\n```yaml\ntitle: Suspicious Encoded PowerShell Spawned by Office\nstatus: production\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection_parent:\n    ParentImage|endswith:\n      - '\\\\winword.exe'\n      - '\\\\excel.exe'\n  selection_cmd:\n    CommandLine|contains:\n      - '-enc '\n      - '-EncodedCommand'\n  condition: selection_parent and selection_cmd\nlevel: high\ntags:\n  - attack.execution\n  - attack.t1059.001\n```\n\n### 3. Enforce a Monthly Rule Retirement SLA\n\n> If a rule fires more than 20 times in 30 days with zero true positives, demote it to telemetry-only logging until its suppression logic or behavioral threshold is re-engineered.\n\nBy pairing behavioral chaining, detection-as-code peer review, and strict precision audits, teams routinely cut false positives by over a third while catching early-stage intrusions faster.",
+      "duration": "7 min read",
+      "level": "Foundation",
+      "tags": ["SOC Operations", "Sigma Rules", "Alert Tuning", "MITRE ATT&CK"],
+      "takeaways": [
+        "Favor behavioral chains over short-lived atomic indicators.",
+        "Manage detection rules in Git with automated validation and peer review.",
+        "Demote rules that consistently fire without producing actionable incidents."
+      ],
+      "resources": [
+        {
+          "label": "Sigma HQ Open Detection Rules",
+          "url": "https://github.com/SigmaHQ/sigma"
+        }
+      ],
+      "status": "published",
+      "order": 1,
+      "publishedAt": "2026-12-21",
+      "updatedAt": "2026-12-25"
+    },
+    {
+      "id": "lesson-multicloud-lab",
+      "slug": "multi-cloud-detection-lab-aws-azure",
+      "trackId": "track-cloud-security",
+      "type": "video",
+      "title": "Building a Multi-Cloud Detection Lab: GuardDuty, Security Hub & Sentinel",
+      "summary": "Step-by-step architecture walkthrough connecting AWS CloudTrail, GuardDuty, and Azure Defender into a unified Microsoft Sentinel detection workspace using Terraform.",
+      "youtubeUrl": "",
+      "content": "## Multi-Cloud Visibility Without Silos\n\nModern enterprises rarely run on a single cloud provider. Splitting AWS and Azure telemetry across disconnected consoles slows down incident response when an adversary pivots across federated identities.\n\n### Reference Telemetry Flow\n\n1. **AWS Layer**: CloudTrail + GuardDuty + AWS Security Hub aggregate findings into an encrypted S3/SQS pipeline.\n2. **Azure Layer**: Microsoft Defender for Cloud & Entra ID Sign-In Logs stream natively into Log Analytics.\n3. **Unified SIEM**: Microsoft Sentinel ingests both streams, runs cross-cloud KQL correlation rules, and triggers automated containment.\n\n### Provisioning GuardDuty with Terraform\n\n```hcl\nresource \"aws_guardduty_detector\" \"primary\" {\n  enable                       = true\n  finding_publishing_frequency = \"FIFTEEN_MINUTES\"\n\n  datasources {\n    s3_logs {\n      enable = true\n    }\n    kubernetes {\n      audit_logs {\n        enable = true\n      }\n    }\n  }\n}\n```\n\n### Cross-Cloud Sentinel KQL Check\n\n```kql\nunion AWSVPCFlow, AzureNetworkAnalytics\n| where Action == \"ALLOW\" and DestPort in (22, 3389)\n| where SourceCidr == \"0.0.0.0/0\"\n| summarize ExposedAssets=dcount(ResourceId) by CloudProvider, DestPort\n```",
+      "duration": "24 min video",
+      "level": "Practitioner",
+      "tags": ["AWS GuardDuty", "Security Hub", "Microsoft Sentinel", "Terraform"],
+      "takeaways": [
+        "Centralize AWS and Azure security telemetry into a single correlation workspace.",
+        "Codify cloud detectors and guardrails with Terraform for repeatable lab and prod deployments.",
+        "Detect open management ports (22/3389) across clouds with unified KQL rules."
+      ],
+      "resources": [
+        {
+          "label": "AWS GuardDuty Documentation",
+          "url": "https://docs.aws.amazon.com/guardduty/"
+        },
+        {
+          "label": "Microsoft Sentinel KQL Reference",
+          "url": "https://learn.microsoft.com/en-us/azure/sentinel/"
+        }
+      ],
+      "status": "published",
+      "order": 0,
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-25"
+    },
+    {
+      "id": "lesson-iam-privesc",
+      "slug": "detecting-aws-iam-privilege-escalation-kql",
+      "trackId": "track-cloud-security",
+      "type": "blog",
+      "title": "Detecting AWS IAM Privilege Escalation in CloudTrail with Sentinel KQL",
+      "summary": "Learn the top IAM escalation primitives attackers abuse in AWS environments and how to catch unauthorized policy attachments within 60 seconds.",
+      "content": "## Why IAM Is the Modern Cloud Perimeter\n\nIn AWS, a single over-permissive developer role with `iam:AttachUserPolicy` or `iam:PutRolePolicy` can escalate silently to `AdministratorAccess` without touching a single network firewall.\n\n### High-Priority CloudTrail Events to Monitor\n\n- `AttachUserPolicy` / `AttachRolePolicy` referencing privileged ARNs\n- `CreateAccessKey` created by a principal for a *different* IAM user\n- `UpdateAssumeRolePolicy` modifying trust relationships to external AWS accounts\n- `CreatePolicyVersion` with `SetAsDefault=true`\n\n### Sentinel KQL Detection Rule\n\n```kql\nAWSCloudTrail\n| where EventName in (\"AttachUserPolicy\", \"AttachRolePolicy\", \"PutRolePolicy\")\n| where RequestParameters has_any (\"AdministratorAccess\", \"\\\"Action\\\":\\\"*\\\"\")\n| where UserIdentityArn !in (AuthorizedTerraformRoles)\n| project TimeGenerated, EventName, UserIdentityArn, SourceIpAddress, RequestParameters\n```\n\n### Immediate Containment Playbook\n\n1. Detach the unauthorized policy or deactivate newly minted access keys.\n2. Snapshot the IAM entity's current inline/attached policies for forensics.\n3. Audit CloudTrail for any `sts:AssumeRole` calls executed after the escalation timestamp.",
+      "duration": "8 min read",
+      "level": "Practitioner",
+      "tags": ["AWS IAM", "CloudTrail", "KQL", "Privilege Escalation"],
+      "takeaways": [
+        "Monitor policy mutation APIs outside authorized CI/CD Terraform deployer roles.",
+        "Alert immediately when wildcard actions or AdministratorAccess are attached.",
+        "Always check downstream sts:AssumeRole sessions during cloud IR."
+      ],
+      "resources": [
+        {
+          "label": "MITRE ATT&CK T1098 — Account Manipulation",
+          "url": "https://attack.mitre.org/techniques/T1098/"
+        }
+      ],
+      "status": "published",
+      "order": 1,
+      "publishedAt": "2026-12-22",
+      "updatedAt": "2026-12-25"
+    },
+    {
+      "id": "lesson-xsoar-mttr",
+      "slug": "cortex-xsoar-playbooks-cut-mttr",
+      "trackId": "track-soar-ai",
+      "type": "video",
+      "title": "Engineering Cortex XSOAR Playbooks That Cut MTTR by 40%",
+      "summary": "Design idempotent, human-in-the-loop SOAR playbooks that automatically enrich observables, revoke compromised tokens, and isolate endpoints cleanly.",
+      "youtubeUrl": "",
+      "content": "## Automating the Right 80% of Incident Response\n\nGreat SOAR engineering does not blindly auto-isolate production domain controllers. Instead, it removes the slow, repetitive enrichment bottlenecks that burn the first 20 minutes of every alert.\n\n### Anatomy of a High-Trust Playbook\n\n- **Stage 1 — Enrichment (Automatic)**: Query CrowdStrike Falcon host telemetry, Okta sign-in history, VirusTotal / MISP threat intel, and asset ownership.\n- **Stage 2 — Decision Gate (Confidence-Based)**: Auto-remediate known phishing/token-replay patterns; prompt Tier-2 analyst approval in Slack/Teams for high-impact host isolation.\n- **Stage 3 — Audit & Closure**: Write full evidence artifacts back to the incident ticket for ISO 27001 / NIST / SOC 2 compliance readiness.\n\n### Key Metrics to Track\n\n> Measure **Mean Time to Enrich (MTTE)** alongside **MTTR**. Even when containment requires human approval, automated enrichment typically cuts total investigation time by 35–45%.",
+      "duration": "21 min video",
+      "level": "Advanced",
+      "tags": ["Cortex XSOAR", "SOAR", "Incident Response", "Automation"],
+      "takeaways": [
+        "Automate enrichment unconditionally; gate destructive containment on confidence and asset tier.",
+        "Keep every playbook step idempotent and logged for compliance audits.",
+        "Track MTTE and analyst time saved per playbook to prove engineering ROI."
+      ],
+      "resources": [
+        {
+          "label": "NIST SP 800-61 Incident Handling Guide",
+          "url": "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final"
+        }
+      ],
+      "status": "published",
+      "order": 0,
+      "publishedAt": "2026-12-23",
+      "updatedAt": "2026-12-25"
+    },
+    {
+      "id": "lesson-ai-triage",
+      "slug": "llm-assisted-soc-alert-triage-architecture",
+      "trackId": "track-soar-ai",
+      "type": "blog",
+      "title": "Designing an LLM-Assisted SOC Alert Triage Pipeline Mapped to MITRE ATT&CK",
+      "summary": "How to pair deterministic ML classifiers with structured LLM summarization to prioritize SIEM alerts safely without hallucinated remediation steps.",
+      "content": "## Combining Deterministic ML with LLM Reasoning\n\nPure LLM prompts on raw JSON logs are slow and inconsistent. The most reliable AI-assisted SOC pipelines separate **scoring** from **explanation**.\n\n### Two-Stage Hybrid Architecture\n\n1. **Deterministic Feature Scoring (Scikit-learn / Rules)**: Score rarity of parent-child process pairs, asset tier, geo-velocity, and historical suppression lists.\n2. **Structured LLM Triage Brief**: Pass only the enriched, redacted evidence bundle to an LLM constrained to a strict JSON output schema (`summary`, `mitre_technique`, `confidence_rationale`, `next_steps`).\n\n### Structured Prompt Guardrail Example\n\n```python\nSYSTEM_PROMPT = \"\"\"\nYou are a Tier-2 SOC triage assistant.\nSummarize ONLY the supplied telemetry fields.\nNever fabricate IP addresses, hostnames, or MITRE IDs not supported by evidence.\nReturn strict JSON with keys: severity_rationale, mitre_technique, recommended_checks.\n\"\"\"\n```\n\n### Safety & Governance Rules\n\n- Redact secrets, session tokens, and sensitive PII before outbound inference.\n- Always display raw source telemetry alongside the AI brief so analysts can verify conclusions in seconds.",
+      "duration": "9 min read",
+      "level": "Advanced",
+      "tags": ["AI Security", "LLM Triage", "Python", "Scikit-learn", "MITRE ATT&CK"],
+      "takeaways": [
+        "Use deterministic ML/heuristics for severity scoring and LLMs for readable analyst briefs.",
+        "Constrain LLM output to strict JSON schemas grounded exclusively in supplied telemetry.",
+        "Sanitize secrets and PII before passing event payloads into AI workflows."
+      ],
+      "resources": [
+        {
+          "label": "OWASP Top 10 for LLM Applications",
+          "url": "https://genai.owasp.org/"
+        }
+      ],
+      "status": "published",
+      "order": 1,
+      "publishedAt": "2026-12-23",
+      "updatedAt": "2026-12-25"
+    },
+    {
+      "id": "lesson-edr-hunting",
+      "slug": "hunting-powershell-lateral-movement-200k-endpoints",
+      "trackId": "track-threat-hunting",
+      "type": "blog",
+      "title": "Hunting Encoded PowerShell & Lateral Movement Across 200K+ Endpoints",
+      "summary": "Practical CrowdStrike Falcon and Microsoft Defender hunting hypotheses to uncover living-off-the-land execution and east-west pivoting before ransomware deploys.",
+      "content": "## Hypothesis-Driven Threat Hunting at Fleet Scale\n\nAt 200,000+ endpoints, ad-hoc searches time out or drown in developer tooling noise. Effective hunts start from a tight MITRE ATT&CK hypothesis and filter out known administrative automation.\n\n### Hunt Hypothesis 01 — Living-off-the-Land Execution (T1059.001)\n\nLook for `powershell.exe` or `pwsh.exe` executing hidden windows or encoded commands spawned from non-interactive parents (`wmiprvse.exe`, `winword.exe`, `mshta.exe`).\n\n### Hunt Hypothesis 02 — Remote Service & WMI Lateral Movement (T1021)\n\n```kql\nDeviceProcessEvents\n| where InitiatingProcessFileName in~ (\"wmiprvse.exe\", \"services.exe\", \"psexesvc.exe\")\n| where FileName in~ (\"cmd.exe\", \"powershell.exe\", \"rundll32.exe\")\n| summarize HostCount=dcount(DeviceName), SampleCommands=make_set(ProcessCommandLine, 5) by AccountName, InitiatingProcessFileName\n| where HostCount >= 3\n```\n\n### Turning Successful Hunts into Permanent Detections\n\nEvery time a hunt uncovers an unmonitored administrative script or adversary technique, promote the query into a scheduled SIEM/EDR detection rule with documented allowlists.",
+      "duration": "6 min read",
+      "level": "Practitioner",
+      "tags": ["Threat Hunting", "CrowdStrike Falcon", "Microsoft Defender", "KQL"],
+      "takeaways": [
+        "Anchor every fleet-wide hunt to a concrete MITRE ATT&CK hypothesis.",
+        "Aggregate by AccountName and distinct HostCount to surface rapid lateral movement.",
+        "Convert validated hunt queries into automated recurring detections."
+      ],
+      "resources": [
+        {
+          "label": "MITRE ATT&CK T1059.001 — PowerShell",
+          "url": "https://attack.mitre.org/techniques/T1059/001/"
+        }
+      ],
+      "status": "published",
+      "order": 0,
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-25"
+    },
+    {
+      "id": "lesson-mitre-mapping",
+      "slug": "mitre-attack-mapping-in-production-soc",
+      "trackId": "track-threat-hunting",
+      "type": "video",
+      "title": "MITRE ATT&CK Mapping in Production SOC Operations",
+      "summary": "How to build a realistic ATT&CK coverage heatmap, identify blind spots across endpoint and cloud logs, and prioritize detection engineering roadmaps.",
+      "youtubeUrl": "",
+      "content": "## Beyond Checkbox Coverage Heatmaps\n\nColoring a MITRE ATT&CK matrix green because a vendor claims coverage is dangerous. Real coverage means **tested telemetry + validated detection logic + rehearsed response playbooks**.\n\n### The Three-Tier Coverage Confidence Model\n\n- **Level 1 — Telemetry Present**: Required log source (e.g., Sysmon Event 1, CloudTrail) is ingested and parsed.\n- **Level 2 — Rule Deployed**: Correlation search or EDR custom IOA is live in production.\n- **Level 3 — Purple-Team Validated**: Atomic simulation executed and verified end-to-end in the SIEM queue.\n\n> Use the **Management Portal** (`/manage`) to paste your YouTube video link once uploaded and expand these show notes with your own Atomic Red Team lab commands.",
+      "duration": "16 min video",
+      "level": "Practitioner",
+      "tags": ["MITRE ATT&CK", "Detection Coverage", "Purple Teaming", "SOC"],
+      "takeaways": [
+        "Distinguish between raw log availability, rule presence, and purple-team validated detections.",
+        "Focus detection sprints on high-impact tactics: Initial Access, Privilege Escalation, and Lateral Movement.",
+        "Re-validate critical ransomware detections quarterly against updated telemetry pipelines."
+      ],
+      "resources": [
+        {
+          "label": "MITRE ATT&CK Navigator",
+          "url": "https://mitre-attack.github.io/attack-navigator/"
+        }
+      ],
+      "status": "published",
+      "order": 1,
+      "publishedAt": "2026-12-24",
+      "updatedAt": "2026-12-25"
+    }
+  ]
+}

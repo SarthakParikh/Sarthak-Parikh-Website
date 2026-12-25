@@ -1,31 +1,34 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { PROFILE } from '@/data/profile';
+import { useLms } from '@/context/LmsContext';
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const { catalog } = useLms();
 
   return (
     <footer className="site-footer" id="site-footer">
       <div className="container footer-inner">
         <p className="footer-copy">
-          © {year} {PROFILE.name} · {PROFILE.title}
+          © {year} Sarthak Parikh · learn.sarthakparikh.com · Cybersecurity LMS
         </p>
 
         <nav className="footer-links" aria-label="Footer links">
-          <Link to="/resume" id="footer-resume-link">
-            Resume
-          </Link>
-          <a href={PROFILE.resumeDocxUrl} download id="footer-docx-link">
-            Download .DOCX
+          <Link to="/">Curriculum</Link>
+          <Link to="/manage">Management Portal</Link>
+          <a
+            href={catalog.portfolioUrl || 'https://sarthakparikh.com'}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            sarthakparikh.com
           </a>
-          <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer">
+          <a href="https://www.linkedin.com/in/sarthakparikh/" target="_blank" rel="noopener noreferrer">
             LinkedIn
           </a>
-          <a href={PROFILE.github} target="_blank" rel="noopener noreferrer">
+          <a href="https://github.com/SarthakParikh" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
-          <a href={`mailto:${PROFILE.email}`}>Email</a>
         </nav>
       </div>
     </footer>

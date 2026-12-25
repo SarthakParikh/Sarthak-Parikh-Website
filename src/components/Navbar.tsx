@@ -1,52 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, FileText, Menu, X } from 'lucide-react';
-import { PROFILE } from '@/data/profile';
-
-const NAV_ITEMS = [
-  { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'capabilities', label: 'Capabilities' },
-  { id: 'credentials', label: 'Credentials' },
-  { id: 'contact', label: 'Contact' },
-];
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowUpRight, Menu, SlidersHorizontal, X } from 'lucide-react';
+import { useLms } from '@/context/LmsContext';
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>('');
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
-  const navigate = useNavigate();
+  const { catalog, hasUnsavedRepoChanges } = useLms();
 
   useEffect(() => {
-    const onScroll = () => {
-      setIsScrolled(window.scrollY > 18);
-
-      if (location.pathname !== '/') {
-        setActiveSection('');
-        return;
-      }
-
-      const scrollOffset = window.scrollY + 140;
-      let current = '';
-      for (const item of NAV_ITEMS) {
-        const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= scrollOffset) {
-          current = item.id;
-        }
-      }
-      setActiveSection(current);
-    };
-
+    const onScroll = () => setIsScrolled(window.scrollY > 18);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [location.pathname]);
+  }, []);
 
   useEffect(() => {
     setIsMobileOpen(false);
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (!isMobileOpen) return;
@@ -60,21 +33,9 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isMobileOpen]);
 
-  const handleSectionNav = (e: React.MouseEvent, sectionId: string) => {
-    e.preventDefault();
-    setIsMobileOpen(false);
-
-    if (location.pathname !== '/') {
-      navigate(`/#${sectionId}`);
-      return;
-    }
-
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.history.replaceState(null, '', `/#${sectionId}`);
-    }
-  };
+  const isHome = location.pathname === '/';
+  const isManage = location.pathname.startsWith('/manage');
+  const queryType = new URLSearchParams(location.search).get('type');
 
   return (
     <header className={`navbar ${isScrolled ? 'navbar--scrolled' : ''}`} id="site-header">
@@ -83,53 +44,67 @@ export function Navbar() {
           to="/"
           id="nav-brand"
           className="brand-mark"
-          aria-label={`${PROFILE.name} — Home`}
-          onClick={() => {
-            if (location.pathname === '/') {
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-          }}
+          aria-label="Sarthak Parikh Learn — Home"
         >
           <span className="brand-monogram" aria-hidden="true">
             SP
           </span>
-          <span>{PROFILE.name}</span>
+          <span>Sarthak Parikh</span>
+          <span className="brand-subtag">LEARN</span>
         </Link>
 
-        <nav className="nav-links" aria-label="Primary navigation">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.id}
-              id={`nav-link-${item.id}`}
-              href={`/#${item.id}`}
-              aria-current={activeSection === item.id ? 'location' : undefined}
-              onClick={(e) => handleSectionNav(e, item.id)}
-              className={`nav-link ${activeSection === item.id ? 'nav-link--active' : ''}`}
-            >
-              {item.label}
-            </a>
-          ))}
+        <nav className="nav-links" aria-label="Primary LMS navigation">
+          <Link
+            to="/"
+            id="nav-curriculum"
+            aria-current={isHome && !queryType ? 'page' : undefined}
+            className={`nav-link ${isHome && !queryType ? 'nav-link--active' : ''}`}
+          >
+            Curriculum
+          </Link>
+          <Link
+            to="/?type=video#curriculum"
+            id="nav-videos"
+            aria-current={isHome && queryType === 'video' ? 'page' : undefined}
+            className={`nav-link ${isHome && queryType === 'video' ? 'nav-link--active' : ''}`}
+          >
+            Video Lessons
+          </Link>
+          <Link
+            to="/?type=blog#curriculum"
+            id="nav-blogs"
+            aria-current={isHome && queryType === 'blog' ? 'page' : undefined}
+            className={`nav-link ${isHome && queryType === 'blog' ? 'nav-link--active' : ''}`}
+          >
+            Blog Articles
+          </Link>
+          <a
+            href={catalog.portfolioUrl || 'https://sarthakparikh.com'}
+            target="_blank"
+            rel="noopener noreferrer"
+            id="nav-portfolio-link"
+            className="nav-link"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+          >
+            <span>Portfolio</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+            <span className="sr-only"> (opens in new tab)</span>
+          </a>
         </nav>
 
         <div className="nav-actions">
           <Link
-            to="/resume"
-            id="nav-resume-link"
-            aria-current={location.pathname === '/resume' ? 'page' : undefined}
-            className="btn btn-secondary nav-resume-btn"
+            to="/manage"
+            id="nav-manage-link"
+            aria-current={isManage ? 'page' : undefined}
+            className={`btn nav-resume-btn ${isManage ? 'btn-primary' : 'btn-secondary'}`}
           >
-            <FileText size={15} aria-hidden="true" />
-            <span>Resume</span>
+            <SlidersHorizontal size={14} aria-hidden="true" />
+            <span>Management Portal</span>
+            {hasUnsavedRepoChanges && (
+              <span className="unsaved-dot" title="Local edits ready to export or publish" aria-label="Unsaved local changes" />
+            )}
           </Link>
-          <a
-            href="/#contact"
-            id="nav-contact-cta"
-            onClick={(e) => handleSectionNav(e, 'contact')}
-            className="btn btn-primary nav-resume-btn"
-          >
-            <span>Get in Touch</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
         </div>
 
         <button
@@ -148,35 +123,45 @@ export function Navbar() {
 
       {isMobileOpen && (
         <nav className="mobile-drawer" id="mobile-nav-drawer" aria-label="Mobile navigation">
-          {NAV_ITEMS.map((item, idx) => (
-            <a
-              key={item.id}
-              href={`/#${item.id}`}
-              onClick={(e) => handleSectionNav(e, item.id)}
-              className="mobile-drawer-link"
-            >
-              <span>{item.label}</span>
-              <span
-                className="eyebrow-index"
-                aria-hidden="true"
-                style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem' }}
-              >
-                0{idx + 1}
-              </span>
-            </a>
-          ))}
-          <Link to="/resume" className="mobile-drawer-link" onClick={() => setIsMobileOpen(false)}>
-            <span>Interactive Resume</span>
-            <ArrowUpRight size={18} aria-hidden="true" />
+          <Link to="/" className="mobile-drawer-link" onClick={() => setIsMobileOpen(false)}>
+            <span>Curriculum</span>
+            <span className="eyebrow-index" aria-hidden="true" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem' }}>
+              01
+            </span>
+          </Link>
+          <Link
+            to="/?type=video#curriculum"
+            className="mobile-drawer-link"
+            onClick={() => setIsMobileOpen(false)}
+          >
+            <span>Video Lessons</span>
+            <span className="eyebrow-index" aria-hidden="true" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem' }}>
+              02
+            </span>
+          </Link>
+          <Link
+            to="/?type=blog#curriculum"
+            className="mobile-drawer-link"
+            onClick={() => setIsMobileOpen(false)}
+          >
+            <span>Blog Articles</span>
+            <span className="eyebrow-index" aria-hidden="true" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem' }}>
+              03
+            </span>
+          </Link>
+          <Link to="/manage" className="mobile-drawer-link" onClick={() => setIsMobileOpen(false)}>
+            <span>Management Portal</span>
+            <SlidersHorizontal size={18} aria-hidden="true" />
           </Link>
           <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            <a href={PROFILE.resumeDocxUrl} download className="btn btn-secondary">
-              <FileText size={16} aria-hidden="true" />
-              <span>Download Resume (.DOCX)</span>
-            </a>
-            <a href={`mailto:${PROFILE.email}`} className="btn btn-primary">
-              <span>Email {PROFILE.email}</span>
-              <ArrowUpRight size={16} aria-hidden="true" />
+            <a
+              href={catalog.portfolioUrl || 'https://sarthakparikh.com'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary"
+            >
+              <span>Visit Main Portfolio</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </div>
         </nav>
