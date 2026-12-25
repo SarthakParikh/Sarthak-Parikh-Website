@@ -1,25 +1,44 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 
 const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
-      </div>
+    <div className="page-shell" style={{ display: 'flex', flexDirection: 'column' }}>
+      <Navbar />
+      <main
+        style={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingTop: '6rem',
+          paddingBottom: '4rem',
+        }}
+      >
+        <div className="container" style={{ maxWidth: '580px', textAlign: 'left' }}>
+          <p className="eyebrow">
+            <span className="eyebrow-index">404</span>
+            <span className="eyebrow-rule" aria-hidden="true" />
+            <span>Route Not Found</span>
+          </p>
+          <h1 className="section-title" style={{ marginTop: '1rem' }}>
+            This endpoint does not exist.
+          </h1>
+          <p className="section-lead" style={{ marginTop: '1rem' }}>
+            The requested route is unavailable or has been retired as part of the cybersecurity portfolio redesign.
+          </p>
+          <div style={{ marginTop: '2rem' }}>
+            <Link to="/" className="btn btn-primary">
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>Return to Portfolio</span>
+            </Link>
+          </div>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 };

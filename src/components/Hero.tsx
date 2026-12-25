@@ -1,86 +1,131 @@
-
-import React, { useEffect, useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowDownRight, ArrowUpRight, Download, Github, Linkedin, Mail } from 'lucide-react';
+import { KEY_METRICS, PROFILE } from '@/data/profile';
 
 export function Hero() {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('animate-fade-in');
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    const elements = containerRef.current?.querySelectorAll('.animate-on-scroll');
-    elements?.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
+  const scrollToSection = (e: React.MouseEvent, id: string) => {
+    e.preventDefault();
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
-    <div className="relative min-h-screen flex items-center" ref={containerRef}>
-      <div 
-        className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1498050108023-c5249f4df085')] bg-cover bg-center opacity-5"
-        style={{ 
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      ></div>
-      
-      <div className="container mx-auto px-6 py-32 relative z-10">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center">
-            <p className="text-sm md:text-base font-medium text-primary mb-4 uppercase tracking-wide animate-on-scroll opacity-0">
-              Hello, I'm Sarthak, a Creative Developer
+    <section className="hero" id="overview" aria-label="Introduction">
+      <div className="container">
+        <div className="hero-grid">
+          <div className="reveal">
+            <p className="hero-kicker">
+              <span>{PROFILE.title}</span>
+              <span className="hero-kicker-sep" aria-hidden="true">/</span>
+              <span className="hero-kicker-clearance">Tier 3 DoD Cleared</span>
+              <span className="hero-kicker-sep" aria-hidden="true">/</span>
+              <span>U.S. Army Reserve 36B</span>
             </p>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold mb-6 animate-on-scroll opacity-0">
-              Crafting Digital <span className="text-gradient">Experiences</span>
-            </h1>
-            <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto animate-on-scroll opacity-0">
-              I build modern, responsive websites and applications with a focus on clean design, intuitive user experience, and exceptional performance.
-            </p>
-            
-            <div className="flex flex-wrap justify-center gap-4 animate-on-scroll opacity-0">
-              <Button asChild size="lg" className="btn-primary">
-                <Link to="/projects">
-                  View My Work
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link to="/contact">Contact Me</Link>
-              </Button>
+
+            <h1 className="hero-headline">{PROFILE.headline}</h1>
+
+            <p className="hero-subheadline">{PROFILE.subheadline}</p>
+
+            <div className="hero-cta-row">
+              <a
+                href="#projects"
+                id="hero-cta-projects"
+                onClick={(e) => scrollToSection(e, 'projects')}
+                className="btn btn-primary"
+              >
+                <span>Explore Security Work</span>
+                <ArrowDownRight size={16} aria-hidden="true" />
+              </a>
+
+              <Link to="/resume" id="hero-cta-resume" className="btn btn-secondary">
+                <span>View Resume</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+
+              <a
+                href={PROFILE.resumeDocxUrl}
+                download
+                id="hero-cta-download-resume"
+                className="btn btn-ghost"
+              >
+                <Download size={15} aria-hidden="true" />
+                <span>Download .DOCX</span>
+              </a>
+            </div>
+
+            <div className="hero-meta-links">
+              <a
+                href={PROFILE.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-meta-link"
+                id="hero-linkedin-link"
+              >
+                <Linkedin size={14} aria-hidden="true" />
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href={PROFILE.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-meta-link"
+                id="hero-github-link"
+              >
+                <Github size={14} aria-hidden="true" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="hero-meta-link"
+                id="hero-email-link"
+              >
+                <Mail size={14} aria-hidden="true" />
+                <span>{PROFILE.email}</span>
+              </a>
             </div>
           </div>
-          
-          <div className="mt-20 flex justify-center animate-on-scroll opacity-0">
-            <div className="glass-panel p-6 rounded-xl max-w-3xl">
-              <div className="grid grid-cols-3 gap-8 text-center">
-                <div>
-                  <p className="text-3xl md:text-4xl font-semibold text-primary">3+</p>
-                  <p className="text-sm text-muted-foreground mt-1">Years Experience</p>
-                </div>
-                <div>
-                  <p className="text-3xl md:text-4xl font-semibold text-primary">15+</p>
-                  <p className="text-sm text-muted-foreground mt-1">Projects Completed</p>
-                </div>
-                <div>
-                  <p className="text-3xl md:text-4xl font-semibold text-primary">10+</p>
-                  <p className="text-sm text-muted-foreground mt-1">Happy Clients</p>
-                </div>
-              </div>
+
+          <figure className="hero-visual-frame reveal reveal-delay-1">
+            <div className="hero-visual-img-wrap">
+              <img
+                src="/images/hero-monolith.jpg"
+                alt="Architectural dark obsidian and titanium geometric monoliths representing layered enterprise defense"
+                className="hero-visual-img"
+              />
+              <div className="hero-visual-vignette" aria-hidden="true" />
             </div>
-          </div>
+            <figcaption className="hero-visual-caption">
+              <span>
+                <strong>DEFENSE ARCHITECTURE</strong> · SIEM · SOAR · CLOUD · EDR
+              </span>
+              <span>PHOENIX, AZ · USA</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div className="metrics-ledger reveal reveal-delay-2" aria-label="Verified operational impact">
+          {KEY_METRICS.map((metric, idx) => (
+            <div key={metric.label} className="metric-cell">
+              <span
+                className={`metric-value ${
+                  idx === 1 || idx === 2
+                    ? 'metric-value--emerald'
+                    : idx === 3
+                    ? 'metric-value--brass'
+                    : ''
+                }`}
+              >
+                {metric.value}
+              </span>
+              <span className="metric-label">{metric.label}</span>
+              <span className="metric-detail">{metric.detail}</span>
+            </div>
+          ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

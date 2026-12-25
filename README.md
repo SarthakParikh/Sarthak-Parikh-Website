@@ -1,69 +1,25 @@
-# Welcome to your Lovable project
+# Sarthak Parikh — Cyber Security Engineer Portfolio
 
-## Project info
+Personal cybersecurity portfolio website built with Vite, React, TypeScript, and a custom dark editorial CSS design system.
 
-**URL**: https://lovable.dev/projects/ee7debb5-a7c9-4a60-b993-409391baa225
+## Highlights
 
-## How can I edit this code?
+- **Executive Cyber Profile & Impact Ledger** — Highlights enterprise SOC engineering, SIEM/SOAR automation, cloud security across AWS & Azure, U.S. Army Reserve (MOS 36B), and Active Tier 3 DoD Security Clearance.
+- **Chronological Career Dossier** — Detailed experience across U.S. Army Reserve, Meta, and Infosys.
+- **Interactive Security Engineering Case Studies** — Simulated AI-based SOC alert triage inspector and multi-cloud AWS/Azure Sentinel KQL detection explorer.
+- **Filterable Technical Capabilities Matrix** — Organized across SOC & Detection, Cloud/Endpoint/Network, DevSecOps & Automation, and AI Security & DoD Systems.
+- **Interactive & Printable Resume (`/resume`)** — Built-in print-to-PDF layout plus direct `.docx` resume download.
 
-There are several ways of editing your application.
+## Development
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/ee7debb5-a7c9-4a60-b993-409391baa225) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Production Build
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with .
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/ee7debb5-a7c9-4a60-b993-409391baa225) and click on Share -> Publish.
-
-## I want to use a custom domain - is that possible?
-
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+```bash
+npm run build
+npm run preview
+```
